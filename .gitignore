@@ -1,5 +1,29 @@
-# Compiled class file
+# ── Build output ──────────────────────────────────────────────────────────────
+target/
 *.class
+
+# ── Local Maven tool and repo (not needed in Git) ─────────────────────────────
+.m2_repo/
+.mvn_tool/
+
+# ── Local H2 database files (auto-recreated on startup) ───────────────────────
+data/
+
+# ── IDE ───────────────────────────────────────────────────────────────────────
+.idea/
+*.iml
+.vscode/
+*.code-workspace
+
+# ── Environment / secrets ─────────────────────────────────────────────────────
+.env
+.env.local
+application-local.yml
+application-local.properties
+
+# ── OS ────────────────────────────────────────────────────────────────────────
+.DS_Store
+Thumbs.db
 
 # Log file
 *.log

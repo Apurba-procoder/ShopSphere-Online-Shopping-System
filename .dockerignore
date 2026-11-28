@@ -1,0 +1,33 @@
+# Git
+.git
+.gitignore
+
+# IDE files
+.idea
+*.iml
+.vscode
+*.code-workspace
+
+# Maven local repo and tool (not needed inside Docker — uses mvnw)
+.m2_repo
+.mvn_tool
+
+# Build output (builder stage handles this)
+target
+
+# Local database files
+data
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+
+# Local environment
+.env
+.env.local
+
+# Test artifacts
+**/test-results
