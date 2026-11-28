@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: html-head('Track Shipment ' + ${shipment.trackingNo})}"></head>
+<body>
+
+    <header th:replace="~{fragments/layout :: navbar}"></header>
+    <div th:replace="~{fragments/layout :: alerts}"></div>
+
+    <main class="py-4">
+        <div class="container">
+            <!-- Mandatory Simulated Delivery Banner (FR-DT-09) -->
+            <div class="alert alert-warning py-2 mb-4 d-flex align-items-center gap-2">
+                <i class="bi bi-info-circle-fill fs-5"></i>
+                <div>
+                    <strong>ShopSphere Internal Logistics Simulator:</strong> 
+                    This delivery tracking timeline is simulated internally for academic demonstration. No third-party courier APIs are invoked.
+                </div>
+            </div>
+
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <div>
+                    <h3 class="fw-bold mb-1">
+                        Tracking # <span th:text="${shipment.trackingNo}">TRK-123456</span>
+                    </h3>
+                    <small class="text-muted" th:text="'Shipment ID: ' + ${shipment.shipmentNo} + ' | Associated Order: ' + ${order.orderNo}">Ref</small>
+                </div>
+                <a th:href="@{'/customer/orders/' + ${order.orderNo}}" class="btn btn-outline-secondary btn-sm">
+                    <i class="bi bi-arrow-left me-1"></i> Back to Order Details
+                </a>
+            </div>
+
+            <div class="row g-4">
+                <!-- Vertical Timeline Card (FR-DT-06) -->
+                <div class="col-lg-8">
+                    <div class="card card-modern p-4 mb-4">
+                        <div class="d-flex justify-content-between align-items-center mb-4 pb-2 border-bottom">
+                            <h5 class="fw-bold mb-0">Delivery Progress Milestones</h5>
+                            <span class="badge badge-status badge-in-transit" th:text="${shipment.status.name()}">IN_TRANSIT</span>
+                        </div>
+
+                        <!-- Timeline -->
+                        <ul class="timeline">
+                            <li class="timeline-item" th:each="evt : ${shipment.events}" th:classappend="'completed'">
+                                <div class="timeline-marker"></div>
+                                <div class="d-flex justify-content-between align-items-baseline">
+                                    <strong class="text-dark" th:text="${evt.status.name()}">STATUS</strong>
+                                    <small class="text-muted" th:text="${#temporals.format(evt.eventTime, 'dd MMM yyyy, HH:mm')}">Date</small>
+                                </div>
+                                <span class="badge bg-light text-secondary border my-1 small" th:text="${evt.location}">Location</span>
+                                <p class="small text-muted mb-0" th:text="${evt.description}">Event details</p>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Snapshot Destination & Information -->
+                <div class="col-lg-4">
+                    <div class="card card-modern p-4 mb-4">
+                        <h6 class="fw-bold mb-3 border-bottom pb-2">Delivery Destination</h6>
+                        <p class="small text-secondary mb-0" th:text="${shipment.deliveryAddressSnapshot}">Destination Address</p>
+                    </div>
+
+                    <div class="card card-modern p-4">
+                        <h6 class="fw-bold mb-3 border-bottom pb-2">Simulator Telemetry</h6>
+                        <small class="text-muted d-block mb-1">Carrier Provider:</small>
+                        <span class="small fw-semibold d-block mb-3" th:text="${shipment.serviceLabel}">Internal Simulator</span>
+
+                        <small class="text-muted d-block mb-1">State Progression Mechanism:</small>
+                        <span class="small text-secondary">Advanced via Administrator Logistics Console.</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer th:replace="~{fragments/layout :: footer}"></footer>
+    <div th:replace="~{fragments/layout :: scripts}"></div>
+
+</body>
+</html>

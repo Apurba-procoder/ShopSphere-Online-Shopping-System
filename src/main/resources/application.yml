@@ -1,0 +1,62 @@
+spring:
+  application:
+    name: shopsphere
+  profiles:
+    active: default
+  thymeleaf:
+    cache: false
+    mode: HTML
+    encoding: UTF-8
+  jpa:
+    open-in-view: true
+    show-sql: false
+    properties:
+      hibernate:
+        format_sql: true
+
+# Configurable Business Rules
+shopsphere:
+  pricing:
+    standard-shipping-fee: 49.00
+    free-shipping-threshold: 999.00
+  security:
+    max-failed-attempts: 5
+    lockout-duration-minutes: 15
+  delivery:
+    indicative-days: 5
+  return:
+    window-days: 7
+
+---
+# Default / Standalone Profile (Zero external server dependency, persistence in local file DB)
+spring:
+  config:
+    activate:
+      on-profile: default
+  datasource:
+    url: jdbc:h2:file:./data/shopspheredb;DB_CLOSE_ON_EXIT=FALSE;AUTO_RECONNECT=TRUE;MODE=MySQL
+    driver-class-name: org.h2.Driver
+    username: sa
+    password: 
+  jpa:
+    database-platform: org.hibernate.dialect.H2Dialect
+    hibernate:
+      ddl-auto: update
+
+---
+# Production MySQL Profile (When MySQL server is running)
+# Set these via environment variables — never hard-code real credentials in source.
+# See .env.example for required variable names.
+spring:
+  config:
+    activate:
+      on-profile: mysql
+  datasource:
+    url: ${DB_URL:jdbc:mysql://localhost:3306/shopsphere_db?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC}
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    username: ${DB_USERNAME:root}
+    password: ${DB_PASSWORD:}
+  jpa:
+    database-platform: org.hibernate.dialect.MySQLDialect
+    hibernate:
+      ddl-auto: update

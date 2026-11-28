@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: html-head('Shopping Cart')}"></head>
+<body>
+
+    <header th:replace="~{fragments/layout :: navbar}"></header>
+    <div th:replace="~{fragments/layout :: alerts}"></div>
+
+    <main class="py-4">
+        <div class="container">
+            <h3 class="fw-bold mb-4">Shopping Cart</h3>
+
+            <!-- Empty Cart Notice -->
+            <div th:if="${cart.items.isEmpty()}" class="card card-modern p-5 text-center">
+                <i class="bi bi-cart-x text-muted" style="font-size: 3.5rem;"></i>
+                <h5 class="fw-bold mt-3">Your cart is empty</h5>
+                <p class="text-muted small">Explore our catalog and find something great!</p>
+                <div>
+                    <a th:href="@{/catalog}" class="btn btn-primary-modern px-4">Browse Catalog</a>
+                </div>
+            </div>
+
+            <div class="row g-4" th:if="${!cart.items.isEmpty()}">
+                <!-- Cart Items List (FR-CW-02, FR-CW-06) -->
+                <div class="col-lg-8">
+                    <div class="card card-modern p-3 mb-3" th:each="item : ${cart.items}">
+                        <div class="row align-items-center g-3">
+                            <div class="col-3 col-sm-2">
+                                <div class="bg-light rounded p-2 text-center" style="height: 80px;">
+                                    <img th:src="${item.product.mainImageUrl != null ? item.product.mainImageUrl : 'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=200&q=80'}" 
+                                         class="img-fluid rounded" style="max-height: 100%; object-fit: contain;" alt="Product">
+                                </div>
+                            </div>
+                            <div class="col-9 col-sm-5">
+                                <h6 class="fw-bold text-truncate mb-1">
+                                    <a th:href="@{'/product/' + ${item.product.id}}" th:text="${item.product.name}" class="text-dark text-decoration-none">Product Title</a>
+                                </h6>
+                                <small class="text-muted d-block" th:text="'Brand: ' + ${item.product.brand}">Brand</small>
+                                
+                                <!-- Stock Availability Warning (FR-CW-06) -->
+                                <div th:if="${item.product.inventory != null && item.product.inventory.availableQty < item.quantity}" class="text-danger small mt-1">
+                                    <i class="bi bi-exclamation-circle-fill me-1"></i> Only <span th:text="${item.product.inventory.availableQty}">0</span> available in stock!
+                                </div>
+                            </div>
+                            <div class="col-6 col-sm-2 text-sm-center">
+                                <form th:action="@{/customer/cart/update}" method="post" class="d-inline">
+                                    <input type="hidden" name="cartItemId" th:value="${item.id}" />
+                                    <select name="quantity" class="form-select form-select-sm" onchange="this.form.submit()">
+                                        <option th:each="q : ${#numbers.sequence(1, 10)}" th:value="${q}" th:text="${q}" th:selected="${q == item.quantity}">1</option>
+                                    </select>
+                                </form>
+                            </div>
+                            <div class="col-4 col-sm-2 text-end">
+                                <span class="fw-bold price-tabular" th:text="'₹' + ${#numbers.formatDecimal(item.product.price * item.quantity, 1, 2)}">₹0.00</span>
+                                <small class="text-muted d-block" th:text="'₹' + ${#numbers.formatDecimal(item.product.price, 1, 2)} + ' each'">₹0.00 each</small>
+                            </div>
+                            <div class="col-2 col-sm-1 text-end">
+                                <form th:action="@{/customer/cart/remove}" method="post">
+                                    <input type="hidden" name="cartItemId" th:value="${item.id}" />
+                                    <button type="submit" class="btn btn-sm btn-outline-danger border-0" title="Remove item">
+                                        <i class="bi bi-trash"></i>
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Order Subtotal Summary (FR-CW-02, FR-OM-05) -->
+                <div class="col-lg-4">
+                    <div class="card card-modern p-4 sticky-top" style="top: 80px;">
+                        <h5 class="fw-bold mb-3 border-bottom pb-2">Order Summary</h5>
+
+                        <div class="d-flex justify-content-between mb-2 small">
+                            <span class="text-muted">Subtotal:</span>
+                            <span class="fw-semibold price-tabular" th:text="'₹' + ${#numbers.formatDecimal(subtotal, 1, 2)}">₹0.00</span>
+                        </div>
+                        <div class="d-flex justify-content-between mb-3 small">
+                            <span class="text-muted">Delivery:</span>
+                            <span class="text-success fw-semibold" th:if="${subtotal.compareTo(new java.math.BigDecimal('999.00')) >= 0}">FREE</span>
+                            <span class="fw-semibold price-tabular" th:if="${subtotal.compareTo(new java.math.BigDecimal('999.00')) < 0}">₹49.00</span>
+                        </div>
+
+                        <div class="alert alert-info py-2 small mb-3">
+                            <i class="bi bi-info-circle me-1"></i> Orders over <strong>₹999.00</strong> qualify for <strong>FREE Delivery</strong>.
+                        </div>
+
+                        <div class="d-flex justify-content-between border-top pt-3 mb-4">
+                            <span class="fw-bold fs-5">Estimated Total:</span>
+                            <span class="fw-bold fs-5 price-tabular text-primary" 
+                                  th:text="'₹' + ${#numbers.formatDecimal(subtotal.add(subtotal.compareTo(new java.math.BigDecimal('999.00')) >= 0 ? new java.math.BigDecimal('0.00') : new java.math.BigDecimal('49.00')), 1, 2)}">
+                                ₹0.00
+                            </span>
+                        </div>
+
+                        <a th:href="@{/customer/checkout}" class="btn btn-primary-modern w-100 py-2 fw-semibold">
+                            Proceed to Checkout <i class="bi bi-arrow-right ms-1"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer th:replace="~{fragments/layout :: footer}"></footer>
+    <div th:replace="~{fragments/layout :: scripts}"></div>
+
+</body>
+</html>

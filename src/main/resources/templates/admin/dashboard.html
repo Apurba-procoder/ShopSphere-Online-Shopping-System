@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: html-head('Admin Dashboard')}"></head>
+<body>
+
+    <header th:replace="~{fragments/layout :: navbar}"></header>
+    <div th:replace="~{fragments/layout :: alerts}"></div>
+
+    <main class="py-4">
+        <div class="container">
+            <div class="d-flex justify-content-between align-items-center mb-4 pb-2 border-bottom">
+                <div>
+                    <h3 class="fw-bold mb-1">Administration Control Console</h3>
+                    <p class="text-muted small mb-0">Platform-wide governance, moderation, simulator controls and reports</p>
+                </div>
+                <div class="d-flex gap-2">
+                    <a th:href="@{/admin/products/approvals}" class="btn btn-outline-primary btn-sm">Listing Approvals</a>
+                    <a th:href="@{/admin/shipments/simulator}" class="btn btn-outline-success btn-sm">Delivery Simulator</a>
+                    <a th:href="@{/admin/reports/sales}" class="btn btn-primary-modern btn-sm">Sales Reports</a>
+                </div>
+            </div>
+
+            <!-- Platform KPIs (FR-ADM-13) -->
+            <div class="row g-3 mb-4">
+                <div class="col-md-3">
+                    <div class="card card-modern p-3 text-center bg-light">
+                        <small class="text-muted text-uppercase fw-semibold">Total Revenue (Paid)</small>
+                        <h3 class="fw-bold text-primary my-1 price-tabular" th:text="'₹' + ${#numbers.formatDecimal(stats.totalRevenue, 1, 2)}">₹0.00</h3>
+                        <small class="text-muted">Net settled platform orders</small>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card card-modern p-3 text-center bg-light">
+                        <small class="text-muted text-uppercase fw-semibold">Total Orders</small>
+                        <h3 class="fw-bold text-dark my-1" th:text="${stats.totalOrders}">0</h3>
+                        <small class="text-muted" th:text="${stats.paidOrders} + ' Paid / Confirmed'">0 Paid</small>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card card-modern p-3 text-center bg-light">
+                        <small class="text-muted text-uppercase fw-semibold">Delivered Items</small>
+                        <h3 class="fw-bold text-success my-1" th:text="${stats.deliveredOrders}">0</h3>
+                        <small class="text-muted">Eligible for return & reviews</small>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card card-modern p-3 text-center bg-light">
+                        <small class="text-muted text-uppercase fw-semibold">Cancelled Orders</small>
+                        <h3 class="fw-bold text-danger my-1" th:text="${stats.cancelledOrders}">0</h3>
+                        <small class="text-muted">Stock restored & refunded</small>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row g-4">
+                <!-- Administrative Navigation Shortcuts -->
+                <div class="col-lg-4">
+                    <div class="card card-modern p-4 mb-4">
+                        <h6 class="fw-bold mb-3 border-bottom pb-2">Administrative Governance Modules</h6>
+                        <ul class="list-group list-group-flush small">
+                            <li class="list-group-item d-flex justify-content-between align-items-center px-0">
+                                <a th:href="@{/admin/users}" class="text-decoration-none text-dark fw-semibold">
+                                    <i class="bi bi-people me-2 text-primary"></i> User Management
+                                </a>
+                                <span class="badge bg-light text-secondary border">Accounts & Status</span>
+                            </li>
+                            <li class="list-group-item d-flex justify-content-between align-items-center px-0">
+                                <a th:href="@{/admin/sellers/approvals}" class="text-decoration-none text-dark fw-semibold">
+                                    <i class="bi bi-shop me-2 text-warning"></i> Seller Onboarding Queue
+                                </a>
+                                <span class="badge bg-light text-secondary border">Approve / Reject</span>
+                            </li>
+                            <li class="list-group-item d-flex justify-content-between align-items-center px-0">
+                                <a th:href="@{/admin/products/inventory}" class="text-decoration-none text-dark fw-semibold">
+                                    <i class="bi bi-boxes me-2 text-primary"></i> Product &amp; Inventory Management
+                                </a>
+                                <span class="badge bg-light text-secondary border">Catalog &amp; Stock</span>
+                            </li>
+                            <li class="list-group-item d-flex justify-content-between align-items-center px-0">
+                                <a th:href="@{/admin/products/approvals}" class="text-decoration-none text-dark fw-semibold">
+                                    <i class="bi bi-box-seam me-2 text-success"></i> Listing Approvals
+                                </a>
+                                <span class="badge bg-light text-secondary border">Review Listings</span>
+                            </li>
+                            <li class="list-group-item d-flex justify-content-between align-items-center px-0">
+                                <a th:href="@{/admin/categories}" class="text-decoration-none text-dark fw-semibold">
+                                    <i class="bi bi-tags me-2 text-info"></i> Category Taxonomy
+                                </a>
+                                <span class="badge bg-light text-secondary border">Manage Categories</span>
+                            </li>
+                            <li class="list-group-item d-flex justify-content-between align-items-center px-0">
+                                <a th:href="@{/admin/orders}" class="text-decoration-none text-dark fw-semibold">
+                                    <i class="bi bi-receipt me-2 text-primary"></i> Order Oversight
+                                </a>
+                                <span class="badge bg-light text-secondary border">All Orders</span>
+                            </li>
+                            <li class="list-group-item d-flex justify-content-between align-items-center px-0">
+                                <a th:href="@{/admin/returns}" class="text-decoration-none text-dark fw-semibold">
+                                    <i class="bi bi-arrow-return-left me-2 text-danger"></i> Return Requests
+                                </a>
+                                <span class="badge bg-light text-secondary border">Refund Decisions</span>
+                            </li>
+                            <li class="list-group-item d-flex justify-content-between align-items-center px-0">
+                                <a th:href="@{/admin/shipments/simulator}" class="text-decoration-none text-dark fw-semibold">
+                                    <i class="bi bi-truck me-2 text-success"></i> Delivery Simulator
+                                </a>
+                                <span class="badge bg-light text-secondary border">Advance Status</span>
+                            </li>
+                            <li class="list-group-item d-flex justify-content-between align-items-center px-0">
+                                <a th:href="@{/admin/payments}" class="text-decoration-none text-dark fw-semibold">
+                                    <i class="bi bi-wallet2 me-2 text-secondary"></i> Payment Audit Log
+                                </a>
+                                <span class="badge bg-light text-secondary border">Transactions</span>
+                            </li>
+                            <li class="list-group-item d-flex justify-content-between align-items-center px-0">
+                                <a th:href="@{/admin/reviews}" class="text-decoration-none text-dark fw-semibold">
+                                    <i class="bi bi-chat-quote me-2 text-primary"></i> Review Moderation
+                                </a>
+                                <span class="badge bg-light text-secondary border">Hide / Restore</span>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Recent Immutable Audit Trail (FR-ADM-14) -->
+                <div class="col-lg-8">
+                    <div class="card card-modern p-4">
+                        <h6 class="fw-bold mb-3 border-bottom pb-2">Recent Security & Governance Audit Events</h6>
+                        
+                        <div class="table-responsive">
+                            <table class="table table-sm table-hover align-middle mb-0">
+                                <thead class="table-light small text-muted">
+                                    <tr>
+                                        <th>Timestamp</th>
+                                        <th>Actor</th>
+                                        <th>Action</th>
+                                        <th>Target</th>
+                                        <th>Details</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr th:each="evt : ${recentAuditEvents}">
+                                        <td class="small text-muted" th:text="${#temporals.format(evt.timestamp, 'dd MMM HH:mm:ss')}">Time</td>
+                                        <td class="small fw-semibold" th:text="${evt.actorUsername}">admin</td>
+                                        <td><span class="badge bg-secondary small" th:text="${evt.action}">ACTION</span></td>
+                                        <td class="small" th:text="${evt.targetEntity} + ' #' + ${evt.targetId}">Target</td>
+                                        <td class="small text-truncate" style="max-width: 250px;" th:text="${evt.details}">Details</td>
+                                    </tr>
+                                    <tr th:if="${recentAuditEvents.isEmpty()}">
+                                        <td colspan="5" class="text-center text-muted small py-3">No administrative actions logged yet.</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <footer th:replace="~{fragments/layout :: footer}"></footer>
+    <div th:replace="~{fragments/layout :: scripts}"></div>
+
+</body>
+</html>

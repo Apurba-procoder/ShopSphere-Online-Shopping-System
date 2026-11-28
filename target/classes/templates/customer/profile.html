@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: html-head('My Profile & Addresses')}"></head>
+<body>
+
+    <header th:replace="~{fragments/layout :: navbar}"></header>
+    <div th:replace="~{fragments/layout :: alerts}"></div>
+
+    <main class="py-4">
+        <div class="container">
+            <h3 class="fw-bold mb-4">Account Settings & Addresses</h3>
+
+            <div class="row g-4">
+                <!-- Personal Info Update (FR-UM-13) -->
+                <div class="col-md-5">
+                    <div class="card card-modern p-4 mb-4">
+                        <h5 class="fw-bold mb-3 d-flex align-items-center gap-2">
+                            <i class="bi bi-person-gear text-primary"></i> Personal Details
+                        </h5>
+
+                        <form th:action="@{/customer/profile/update}" th:object="${profileDto}" method="post">
+                            <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
+
+                            <div class="mb-3">
+                                <label class="form-label small fw-semibold">Registered Email</label>
+                                <input type="email" class="form-control" th:value="${currentUser.email}" disabled readonly>
+                                <small class="text-muted">Email cannot be changed.</small>
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label small fw-semibold">Full Name</label>
+                                <input type="text" class="form-control" th:field="*{fullName}"
+                                       th:classappend="${#fields.hasErrors('fullName')} ? 'is-invalid' : ''">
+                                <div class="invalid-feedback" th:if="${#fields.hasErrors('fullName')}" th:errors="*{fullName}">Name error</div>
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label small fw-semibold">Mobile Number</label>
+                                <div class="input-group">
+                                    <span class="input-group-text">+91</span>
+                                    <input type="tel" class="form-control" th:field="*{mobile}"
+                                           th:classappend="${#fields.hasErrors('mobile')} ? 'is-invalid' : ''" maxlength="10">
+                                </div>
+                                <div class="text-danger small mt-1" th:if="${#fields.hasErrors('mobile')}" th:errors="*{mobile}">Mobile error</div>
+                            </div>
+
+                            <button type="submit" class="btn btn-primary-modern btn-sm w-100">
+                                Save Profile Changes
+                            </button>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- Delivery Address Management (FR-UM-14) -->
+                <div class="col-md-7">
+                    <div class="card card-modern p-4 mb-4">
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <h5 class="fw-bold mb-0 d-flex align-items-center gap-2">
+                                <i class="bi bi-geo-alt text-primary"></i> Saved Delivery Addresses
+                            </h5>
+                        </div>
+
+                        <!-- Address List -->
+                        <div th:if="${addresses.isEmpty()}" class="alert alert-light text-center py-3 mb-4 border">
+                            <i class="bi bi-house-door text-muted fs-4 d-block mb-1"></i>
+                            <span class="text-muted small">No delivery addresses saved yet. Add an address below for smooth checkout.</span>
+                        </div>
+
+                        <div class="row g-3 mb-4" th:if="${!addresses.isEmpty()}">
+                            <div class="col-12" th:each="addr : ${addresses}">
+                                <div class="p-3 border rounded-3 bg-light d-flex justify-content-between align-items-start">
+                                    <div>
+                                        <div class="d-flex align-items-center gap-2 mb-1">
+                                            <strong th:text="${addr.recipientName}">Recipient Name</strong>
+                                            <span class="badge bg-primary-subtle text-primary border small" th:if="${addr.isDefault}">Default</span>
+                                        </div>
+                                        <p class="small text-secondary mb-1">
+                                            <span th:text="${addr.addressLine1}">Line 1</span>, 
+                                            <span th:if="${addr.addressLine2 != null && !addr.addressLine2.isEmpty()}" th:text="${addr.addressLine2} + ', '">Line 2</span>
+                                            <span th:text="${addr.city}">City</span>, 
+                                            <span th:text="${addr.state}">State</span> – 
+                                            <strong th:text="${addr.postalCode}">700091</strong>
+                                        </p>
+                                        <small class="text-muted"><i class="bi bi-telephone me-1"></i><span th:text="${addr.phone}">Phone</span></small>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Add New Address Form (FR-UM-14) -->
+                        <h6 class="fw-bold mb-3 border-top pt-3">Add New Address</h6>
+                        <form th:action="@{/customer/profile/addresses/add}" th:object="${addressDto}" method="post">
+                            <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
+
+                            <div class="row g-2 mb-2">
+                                <div class="col-md-6">
+                                    <label class="form-label small fw-semibold">Recipient Name</label>
+                                    <input type="text" class="form-control form-control-sm" th:field="*{recipientName}" 
+                                           th:classappend="${#fields.hasErrors('recipientName')} ? 'is-invalid' : ''" placeholder="John Doe">
+                                    <div class="invalid-feedback" th:if="${#fields.hasErrors('recipientName')}" th:errors="*{recipientName}">Required</div>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label small fw-semibold">Phone Number</label>
+                                    <input type="tel" class="form-control form-control-sm" th:field="*{phone}" 
+                                           th:classappend="${#fields.hasErrors('phone')} ? 'is-invalid' : ''" placeholder="10-digit mobile" maxlength="10">
+                                    <div class="invalid-feedback" th:if="${#fields.hasErrors('phone')}" th:errors="*{phone}">Required</div>
+                                </div>
+                            </div>
+
+                            <div class="mb-2">
+                                <label class="form-label small fw-semibold">Street Address Line 1</label>
+                                <input type="text" class="form-control form-control-sm" th:field="*{addressLine1}" 
+                                       th:classappend="${#fields.hasErrors('addressLine1')} ? 'is-invalid' : ''" placeholder="Flat / House No., Building, Street">
+                                <div class="invalid-feedback" th:if="${#fields.hasErrors('addressLine1')}" th:errors="*{addressLine1}">Required</div>
+                            </div>
+
+                            <div class="mb-2">
+                                <label class="form-label small fw-semibold">Address Line 2 (Optional)</label>
+                                <input type="text" class="form-control form-control-sm" th:field="*{addressLine2}" placeholder="Landmark, Area">
+                            </div>
+
+                            <div class="row g-2 mb-3">
+                                <div class="col-md-4">
+                                    <label class="form-label small fw-semibold">City</label>
+                                    <input type="text" class="form-control form-control-sm" th:field="*{city}" 
+                                           th:classappend="${#fields.hasErrors('city')} ? 'is-invalid' : ''" placeholder="Kolkata">
+                                    <div class="invalid-feedback" th:if="${#fields.hasErrors('city')}" th:errors="*{city}">Required</div>
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="form-label small fw-semibold">State</label>
+                                    <input type="text" class="form-control form-control-sm" th:field="*{state}" 
+                                           th:classappend="${#fields.hasErrors('state')} ? 'is-invalid' : ''" placeholder="West Bengal">
+                                    <div class="invalid-feedback" th:if="${#fields.hasErrors('state')}" th:errors="*{state}">Required</div>
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="form-label small fw-semibold">Postal Code (PIN)</label>
+                                    <input type="text" class="form-control form-control-sm" th:field="*{postalCode}" 
+                                           th:classappend="${#fields.hasErrors('postalCode')} ? 'is-invalid' : ''" placeholder="6 digits" maxlength="6">
+                                    <div class="invalid-feedback" th:if="${#fields.hasErrors('postalCode')}" th:errors="*{postalCode}">6 digits</div>
+                                </div>
+                            </div>
+
+                            <button type="submit" class="btn btn-outline-primary btn-sm">
+                                <i class="bi bi-plus-circle me-1"></i> Save Delivery Address
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer th:replace="~{fragments/layout :: footer}"></footer>
+    <div th:replace="~{fragments/layout :: scripts}"></div>
+
+</body>
+</html>

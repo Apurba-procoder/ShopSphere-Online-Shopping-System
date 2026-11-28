@@ -1,0 +1,13 @@
+com\shopsphere\cart\service\CartServiceTest.class
+com\shopsphere\order\service\CheckoutServiceTest.class
+com\shopsphere\delivery\service\DeliveryServiceTest.class
+com\shopsphere\security\CustomAuthenticationFailureHandlerTest.class
+com\shopsphere\user\service\UserServiceTest.class
+com\shopsphere\order\service\OrderServiceTest.class
+com\shopsphere\payment\service\PaymentServiceTest.class
+com\shopsphere\review\service\ReviewServiceTest.class
+com\shopsphere\admin\service\AdminServiceTest.class
+com\shopsphere\cart\service\WishlistServiceTest.class
+com\shopsphere\catalog\service\CatalogServiceTest.class
+com\shopsphere\catalog\service\SellerProductServiceTest.class
+com\shopsphere\security\CustomUserDetailsServiceTest.class

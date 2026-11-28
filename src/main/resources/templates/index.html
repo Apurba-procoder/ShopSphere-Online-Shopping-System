@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: html-head('Welcome to ShopSphere')}"></head>
+<body>
+
+    <header th:replace="~{fragments/layout :: navbar}"></header>
+    <div th:replace="~{fragments/layout :: alerts}"></div>
+
+    <main>
+
+        <!-- ════════════════════════════════════════════════
+             HERO SECTION
+             ════════════════════════════════════════════════ -->
+        <section class="hero-section">
+            <div class="container position-relative" style="z-index:1;">
+                <div class="row align-items-center g-4">
+                    <div class="col-lg-7">
+                        <div class="hero-badge">
+                            <i class="bi bi-stars"></i>
+                            Full-Stack Spring Boot Marketplace
+                        </div>
+                        <h1 class="hero-title">
+                            One Platform.<br>
+                            Every Role. Real Commerce.
+                        </h1>
+                        <p class="hero-subtitle">
+                            Discover a complete, transactional e-commerce architecture built on Java 21 and Spring Boot.
+                            Atomic order state machines, real-time inventory locking, mock payment flows, and
+                            multi-role access control — all in one seamless experience.
+                        </p>
+                        <div class="hero-cta-group">
+                            <a th:href="@{/catalog}" class="btn-hero-primary">
+                                <i class="bi bi-shop me-2"></i>Explore Catalog
+                            </a>
+                            <a th:href="@{/login}" class="btn-hero-secondary">
+                                <i class="bi bi-box-arrow-in-right me-2"></i>Sign In &amp; Test Roles
+                            </a>
+                        </div>
+                        <div class="hero-stats">
+                            <div class="hero-stat-item">
+                                <div class="hero-stat-number">3</div>
+                                <div class="hero-stat-label">User Roles</div>
+                            </div>
+                            <div class="hero-stat-item">
+                                <div class="hero-stat-number">D1–D8</div>
+                                <div class="hero-stat-label">Data Stores</div>
+                            </div>
+                            <div class="hero-stat-item">
+                                <div class="hero-stat-number">100%</div>
+                                <div class="hero-stat-label">Backend Driven</div>
+                            </div>
+                            <div class="hero-stat-item">
+                                <div class="hero-stat-number">Java&nbsp;21</div>
+                                <div class="hero-stat-label">Technology</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-lg-5 d-none d-lg-flex justify-content-center align-items-center">
+                        <div class="text-center" style="opacity:0.85;">
+                            <i class="bi bi-bag-check-fill" style="font-size:9rem;color:#818cf8;"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ════════════════════════════════════════════════
+             DEMO PERSONAS PANEL
+             ════════════════════════════════════════════════ -->
+        <section class="py-4 bg-white border-bottom">
+            <div class="container">
+                <div class="d-flex align-items-center gap-3 mb-3">
+                    <i class="bi bi-lightning-charge-fill text-warning fs-4"></i>
+                    <div>
+                        <h6 class="fw-700 mb-0 text-dark">Demonstration Personas</h6>
+                        <small class="text-muted">Pre-seeded accounts — click a card to auto-fill credentials on the login page</small>
+                    </div>
+                </div>
+                <div class="row g-3">
+                    <div class="col-md-4">
+                        <div class="persona-card">
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <span class="persona-role-badge badge bg-success">Customer</span>
+                                <small class="text-muted">Shopping Flow</small>
+                            </div>
+                            <p class="small mb-1"><strong>Email:</strong> <code>customer.john@gmail.com</code></p>
+                            <p class="small mb-2"><strong>Password:</strong> <code>Customer@123</code></p>
+                            <small class="text-muted">Browse catalogue, cart persistence, checkout, mock payment retry, order cancellation, tracking &amp; reviews.</small>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="persona-card">
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <span class="persona-role-badge badge bg-warning text-dark">Seller</span>
+                                <small class="text-muted">Merchant Flow</small>
+                            </div>
+                            <p class="small mb-1"><strong>Email:</strong> <code>seller.electronics@shopsphere.local</code></p>
+                            <p class="small mb-2"><strong>Password:</strong> <code>Seller@123</code></p>
+                            <small class="text-muted">List products with PENDING_APPROVAL status; manage stock with strict non-negative validation.</small>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="persona-card">
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <span class="persona-role-badge badge bg-danger">Admin</span>
+                                <small class="text-muted">Governance Flow</small>
+                            </div>
+                            <p class="small mb-1"><strong>Email:</strong> <code>admin@shopsphere.local</code></p>
+                            <p class="small mb-2"><strong>Password:</strong> <code>Admin@123</code></p>
+                            <small class="text-muted">Approve seller listings, manage categories, delivery simulator, refund decisions &amp; sales analytics.</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <div class="container py-5">
+
+            <!-- ════════════════════════════════════════════
+                 CATEGORIES
+                 ════════════════════════════════════════════ -->
+            <div class="section-heading mb-4">
+                <div>
+                    <h2 class="section-title">Shop by Category</h2>
+                    <p class="section-subtitle mb-0">Browse our curated product departments</p>
+                </div>
+                <a th:href="@{/catalog}" class="section-link">
+                    View All <i class="bi bi-arrow-right"></i>
+                </a>
+            </div>
+
+            <!-- Categories exist -->
+            <div class="row g-3 mb-5" th:if="${categories != null and !categories.empty}">
+                <div class="col-6 col-sm-4 col-md-3 col-lg-2" th:each="cat : ${categories}">
+                    <a th:href="@{/catalog(categoryId=${cat.id})}" class="category-card d-block text-decoration-none">
+                        <div class="category-icon mx-auto">
+                            <i class="bi bi-tag-fill"></i>
+                        </div>
+                        <p class="category-name" th:text="${cat.name}">Category</p>
+                        <small class="text-muted d-block mt-1" style="font-size:0.75rem;">Browse items</small>
+                    </a>
+                </div>
+            </div>
+
+            <!-- Categories empty state -->
+            <div class="mb-5" th:if="${categories == null or categories.empty}">
+                <div class="empty-state card-modern py-4">
+                    <i class="bi bi-tags empty-state-icon"></i>
+                    <p class="empty-state-title">No categories yet</p>
+                    <p class="empty-state-desc">An administrator can add product categories from the Admin Panel.</p>
+                </div>
+            </div>
+
+            <!-- ════════════════════════════════════════════
+                 FEATURED PRODUCTS
+                 ════════════════════════════════════════════ -->
+            <div class="section-heading mb-4">
+                <div>
+                    <h2 class="section-title">Featured Products</h2>
+                    <p class="section-subtitle mb-0">Handpicked active listings from our marketplace</p>
+                </div>
+                <a th:href="@{/catalog}" class="section-link">
+                    See More <i class="bi bi-arrow-right"></i>
+                </a>
+            </div>
+
+            <!-- Products grid -->
+            <div class="row g-4" th:if="${featuredProducts != null and !featuredProducts.empty}">
+                <div class="col-12 col-sm-6 col-md-4 col-lg-3"
+                     th:each="product : ${featuredProducts}">
+                    <div class="product-card">
+                        <div class="product-img-wrap">
+                            <img th:src="${product.mainImageUrl != null and !#strings.isEmpty(product.mainImageUrl)
+                                         ? product.mainImageUrl
+                                         : 'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=600&q=80'}"
+                                 th:alt="${product.name}"
+                                 onerror="this.src='https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=600&q=80'"
+                                 loading="lazy">
+                            <div class="product-badge-row">
+                                <span class="status-badge status-active"
+                                      th:if="${product.inventory != null and product.inventory.availableQty > 0}">
+                                    <i class="bi bi-check-circle-fill"></i> In Stock
+                                </span>
+                                <span class="status-badge status-failed"
+                                      th:if="${product.inventory == null or product.inventory.availableQty <= 0}">
+                                    Out of Stock
+                                </span>
+                            </div>
+                        </div>
+                        <div class="product-body">
+                            <p class="product-category-label"
+                               th:text="${product.category != null ? product.category.name : 'General'}">Category</p>
+                            <h3 class="product-title" th:text="${product.name}">Product Name</h3>
+                            <p class="product-brand"
+                               th:text="${product.brand != null ? product.brand : 'ShopSphere Certified'}">Brand</p>
+                        </div>
+                        <div class="product-footer">
+                            <span class="product-price"
+                                  th:text="'₹' + ${#numbers.formatDecimal(product.price, 1, 2)}">₹0.00</span>
+                            <a th:href="@{'/product/' + ${product.id}}" class="btn-view">View →</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Products empty state -->
+            <div th:if="${featuredProducts == null or featuredProducts.empty}">
+                <div class="empty-state card-modern">
+                    <i class="bi bi-box-seam empty-state-icon"></i>
+                    <p class="empty-state-title">No featured products yet</p>
+                    <p class="empty-state-desc">
+                        Once sellers list products and an admin approves them, they will appear here.
+                    </p>
+                    <a th:href="@{/register/seller}" class="btn btn-sm btn-outline-primary rounded-pill px-4">
+                        Become a Seller
+                    </a>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- ════════════════════════════════════════════════
+             VALUE PROPOSITION STRIP
+             ════════════════════════════════════════════════ -->
+        <section class="bg-white border-top border-bottom py-4">
+            <div class="container">
+                <div class="row g-3 text-center">
+                    <div class="col-6 col-md-3">
+                        <i class="bi bi-shield-check text-primary fs-2 d-block mb-2"></i>
+                        <h6 class="fw-700 mb-1">Secure Payments</h6>
+                        <small class="text-muted">Mock gateway — no real card data stored</small>
+                    </div>
+                    <div class="col-6 col-md-3">
+                        <i class="bi bi-box-seam text-primary fs-2 d-block mb-2"></i>
+                        <h6 class="fw-700 mb-1">Real Inventory</h6>
+                        <small class="text-muted">Non-negative stock enforced server-side</small>
+                    </div>
+                    <div class="col-6 col-md-3">
+                        <i class="bi bi-truck text-primary fs-2 d-block mb-2"></i>
+                        <h6 class="fw-700 mb-1">Order Tracking</h6>
+                        <small class="text-muted">Internal shipment state machine simulation</small>
+                    </div>
+                    <div class="col-6 col-md-3">
+                        <i class="bi bi-people text-primary fs-2 d-block mb-2"></i>
+                        <h6 class="fw-700 mb-1">Multi-Role Access</h6>
+                        <small class="text-muted">Customer, Seller &amp; Admin with strict RBAC</small>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <footer th:replace="~{fragments/layout :: footer}"></footer>
+    <div th:replace="~{fragments/layout :: scripts}"></div>
+
+</body>
+</html>

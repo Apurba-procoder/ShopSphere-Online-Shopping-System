@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: html-head('Order ' + ${order.orderNo})}"></head>
+<body>
+
+    <header th:replace="~{fragments/layout :: navbar}"></header>
+    <div th:replace="~{fragments/layout :: alerts}"></div>
+
+    <main class="py-4">
+        <div class="container">
+            <div class="d-flex flex-wrap justify-content-between align-items-center mb-4">
+                <div>
+                    <h3 class="fw-bold mb-1">
+                        Order <span th:text="${order.orderNo}">ORD-123456</span>
+                    </h3>
+                    <small class="text-muted" th:text="'Placed on: ' + ${#temporals.format(order.placedAt, 'dd MMMM yyyy, HH:mm')}">Date</small>
+                </div>
+                <div class="d-flex gap-2">
+                    <a th:href="@{'/customer/tracking/' + ${order.orderNo}}" class="btn btn-primary-modern btn-sm" th:if="${shipment != null}">
+                        <i class="bi bi-truck me-1"></i> Track Shipment
+                    </a>
+                    <a th:href="@{/customer/orders}" class="btn btn-outline-secondary btn-sm">
+                        <i class="bi bi-arrow-left me-1"></i> Back to Orders
+                    </a>
+                </div>
+            </div>
+
+            <div class="row g-4">
+                <!-- Order Items & Snapshots (FR-OM-07) -->
+                <div class="col-lg-8">
+                    <div class="card card-modern p-4 mb-4">
+                        <h5 class="fw-bold mb-3 border-bottom pb-2">Purchased Items</h5>
+                        
+                        <div class="table-responsive">
+                            <table class="table align-middle">
+                                <thead class="table-light small text-muted">
+                                    <tr>
+                                        <th>Item Name & SKU</th>
+                                        <th class="text-center">Qty</th>
+                                        <th class="text-end">Unit Price</th>
+                                        <th class="text-end">Line Total</th>
+                                        <th class="text-center" th:if="${order.orderStatus.name() == 'DELIVERED'}">Review</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr th:each="item : ${order.items}">
+                                        <td>
+                                            <strong class="d-block text-dark" th:text="${item.productNameSnapshot}">Product Name</strong>
+                                            <code class="small text-muted" th:text="'SKU: ' + ${item.skuSnapshot}">SKU-001</code>
+                                        </td>
+                                        <td class="text-center" th:text="${item.quantity}">1</td>
+                                        <td class="text-end price-tabular" th:text="'₹' + ${#numbers.formatDecimal(item.unitPriceSnapshot, 1, 2)}">₹0.00</td>
+                                        <td class="text-end fw-bold price-tabular" th:text="'₹' + ${#numbers.formatDecimal(item.lineTotal, 1, 2)}">₹0.00</td>
+                                        <td class="text-center" th:if="${order.orderStatus.name() == 'DELIVERED'}">
+                                            <!-- Review submission CTA for delivered item (FR-RF-01) -->
+                                            <button type="button" class="btn btn-sm btn-outline-primary" data-bs-toggle="modal" 
+                                                    th:data-bs-target="'#reviewModal-' + ${item.id}">
+                                                <i class="bi bi-star me-1"></i> Review
+                                            </button>
+
+                                            <!-- Review Modal -->
+                                            <div class="modal fade" th:id="'reviewModal-' + ${item.id}" tabindex="-1">
+                                                <div class="modal-dialog">
+                                                    <div class="modal-content">
+                                                        <div class="modal-header">
+                                                            <h5 class="modal-title fw-bold">Write a Verified Review</h5>
+                                                            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                                                        </div>
+                                                        <form th:action="@{/customer/reviews/submit}" method="post">
+                                                            <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
+                                                            <input type="hidden" name="orderItemId" th:value="${item.id}" />
+                                                            <div class="modal-body text-start">
+                                                                <p class="small text-muted mb-2" th:text="${item.productNameSnapshot}">Item</p>
+                                                                <div class="mb-3">
+                                                                    <label class="form-label small fw-semibold">Rating (1 to 5 Stars)</label>
+                                                                    <select name="rating" class="form-select form-select-sm" required>
+                                                                        <option value="5">5 Stars - Outstanding</option>
+                                                                        <option value="4">4 Stars - Very Good</option>
+                                                                        <option value="3">3 Stars - Average</option>
+                                                                        <option value="2">2 Stars - Poor</option>
+                                                                        <option value="1">1 Star - Terrible</option>
+                                                                    </select>
+                                                                </div>
+                                                                <div class="mb-3">
+                                                                    <label class="form-label small fw-semibold">Feedback Comments</label>
+                                                                    <textarea name="reviewText" class="form-control" rows="3" maxlength="1000" placeholder="Share your experience with this product..." required></textarea>
+                                                                    <small class="text-muted">Maximum 1000 characters.</small>
+                                                                </div>
+                                                            </div>
+                                                            <div class="modal-footer">
+                                                                <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Cancel</button>
+                                                                <button type="submit" class="btn btn-primary-modern btn-sm">Publish Review</button>
+                                                            </div>
+                                                        </form>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Cancellation & Return Form Handlers (FR-OM-19, FR-OM-21) -->
+                    <div class="card card-modern p-4 mb-4">
+                        <h5 class="fw-bold mb-3 border-bottom pb-2">Order Management Actions</h5>
+
+                        <!-- Cancellation action (Allowed in PAYMENT_PENDING, CONFIRMED, PACKED) -->
+                        <div th:if="${order.orderStatus.name() == 'PAYMENT_PENDING' || order.orderStatus.name() == 'CONFIRMED' || order.orderStatus.name() == 'PACKED'}">
+                            <p class="small text-muted">You can cancel this order before it is dispatched to the courier.</p>
+                            <button type="button" class="btn btn-outline-danger btn-sm" data-bs-toggle="collapse" data-bs-target="#cancelCollapse">
+                                Cancel Order
+                            </button>
+                            <div class="collapse mt-3" id="cancelCollapse">
+                                <form th:action="@{'/customer/orders/' + ${order.orderNo} + '/cancel'}" method="post" class="p-3 border rounded bg-light">
+                                    <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
+                                    <label class="form-label small fw-semibold">Cancellation Reason:</label>
+                                    <input type="text" name="reason" class="form-control form-control-sm mb-2" placeholder="e.g. Ordered by mistake, found better price" required>
+                                    <button type="submit" class="btn btn-danger btn-sm">Confirm Cancellation</button>
+                                </form>
+                            </div>
+                        </div>
+
+                        <!-- Return action (Allowed in DELIVERED status within 7 days) -->
+                        <div th:if="${order.orderStatus.name() == 'DELIVERED'}">
+                            <p class="small text-muted">If unsatisfied, you may request a return within 7 days of delivery.</p>
+                            <button type="button" class="btn btn-outline-warning btn-sm" data-bs-toggle="collapse" data-bs-target="#returnCollapse">
+                                Request Return & Refund
+                            </button>
+                            <div class="collapse mt-3" id="returnCollapse">
+                                <form th:action="@{'/customer/orders/' + ${order.orderNo} + '/return'}" method="post" class="p-3 border rounded bg-light">
+                                    <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
+                                    <label class="form-label small fw-semibold">Reason for Return:</label>
+                                    <textarea name="reason" class="form-control form-control-sm mb-2" rows="2" placeholder="Describe issue with item..." required></textarea>
+                                    <button type="submit" class="btn btn-warning btn-sm">Submit Return Request</button>
+                                </form>
+                            </div>
+                        </div>
+
+                        <div th:if="${order.orderStatus.name() == 'CANCELLED'}">
+                            <div class="alert alert-secondary py-2 small mb-0">
+                                <i class="bi bi-x-circle me-1"></i> This order has been cancelled and any paid amount has been refunded.
+                            </div>
+                        </div>
+
+                        <div th:if="${order.orderStatus.name() == 'RETURNED'}">
+                            <div class="alert alert-info py-2 small mb-0">
+                                <i class="bi bi-arrow-return-left me-1"></i> Return request approved and refund processed.
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Snapshot Delivery Address & Totals (FR-OM-07) -->
+                <div class="col-lg-4">
+                    <!-- Delivery Snapshot -->
+                    <div class="card card-modern p-4 mb-4">
+                        <h6 class="fw-bold mb-3 border-bottom pb-2">Delivery Address (Frozen Snapshot)</h6>
+                        <p class="small text-secondary mb-0" th:text="${order.shippingAddressSnapshot}">Address text</p>
+                    </div>
+
+                    <!-- Payment & Total Card -->
+                    <div class="card card-modern p-4 mb-4">
+                        <h6 class="fw-bold mb-3 border-bottom pb-2">Payment Details</h6>
+                        <div class="d-flex justify-content-between mb-2 small">
+                            <span class="text-muted">Items Subtotal:</span>
+                            <span class="fw-semibold price-tabular" th:text="'₹' + ${#numbers.formatDecimal(order.subtotal, 1, 2)}">₹0.00</span>
+                        </div>
+                        <div class="d-flex justify-content-between mb-2 small">
+                            <span class="text-muted">Delivery Charges:</span>
+                            <span class="fw-semibold price-tabular" th:text="'₹' + ${#numbers.formatDecimal(order.shippingFee, 1, 2)}">₹0.00</span>
+                        </div>
+                        <div class="d-flex justify-content-between border-top pt-2 mt-2">
+                            <span class="fw-bold">Total Amount:</span>
+                            <span class="fw-bold fs-5 price-tabular text-primary" th:text="'₹' + ${#numbers.formatDecimal(order.totalAmount, 1, 2)}">₹0.00</span>
+                        </div>
+                    </div>
+
+                    <!-- Payment Transaction History -->
+                    <div class="card card-modern p-4" th:if="${transactions != null and !transactions.isEmpty()}">
+                        <h6 class="fw-bold mb-3 border-bottom pb-2">Transaction History</h6>
+                        <div class="list-group list-group-flush small">
+                            <div class="list-group-item px-0 py-2" th:each="tx : ${transactions}">
+                                <div class="d-flex justify-content-between align-items-center mb-1">
+                                    <code class="fw-bold" th:text="${tx.transactionRef}">TXN-123</code>
+                                    <span class="badge badge-status" 
+                                          th:classappend="${tx.status.name() == 'SUCCESS'} ? 'badge-paid' : 'badge-failed'"
+                                          th:text="${tx.status.name()}">SUCCESS</span>
+                                </div>
+                                <div class="d-flex justify-content-between text-muted" style="font-size: 0.75rem;">
+                                    <span th:text="${tx.operationType} + ' via ' + ${tx.paymentMethod}">PAYMENT</span>
+                                    <span th:text="${#temporals.format(tx.createdAt, 'dd MMM, HH:mm')}">Date</span>
+                                </div>
+                                <div class="text-danger mt-1" style="font-size: 0.75rem;" th:if="${tx.failureReason != null}">
+                                    <span th:text="'Failure reason: ' + ${tx.failureReason}">Reason</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer th:replace="~{fragments/layout :: footer}"></footer>
+    <div th:replace="~{fragments/layout :: scripts}"></div>
+
+</body>
+</html>

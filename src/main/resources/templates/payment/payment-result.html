@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: html-head('Payment Outcome')}"></head>
+<body>
+
+    <header th:replace="~{fragments/layout :: navbar}"></header>
+    <div th:replace="~{fragments/layout :: alerts}"></div>
+
+    <main class="py-5">
+        <div class="container text-center">
+            <div class="card card-modern p-5 mx-auto" style="max-width: 580px;">
+                <!-- Status Icon -->
+                <div class="mb-3" th:if="${txn != null && txn.status.name() == 'SUCCESS'}">
+                    <i class="bi bi-check-circle-fill text-success" style="font-size: 4rem;"></i>
+                </div>
+                <div class="mb-3" th:if="${txn != null && txn.status.name() == 'FAILED'}">
+                    <i class="bi bi-x-circle-fill text-danger" style="font-size: 4rem;"></i>
+                </div>
+                <div class="mb-3" th:if="${txn == null}">
+                    <i class="bi bi-info-circle-fill text-primary" style="font-size: 4rem;"></i>
+                </div>
+
+                <!-- Status Header -->
+                <div th:if="${txn != null && txn.status.name() == 'SUCCESS'}">
+                    <h3 class="fw-bold text-success mb-2">Order Confirmed!</h3>
+                    <p class="text-secondary small">Your mock payment was authorized and inventory reservation has been committed.</p>
+                </div>
+                <div th:if="${txn != null && txn.status.name() == 'FAILED'}">
+                    <h3 class="fw-bold text-danger mb-2">Payment Declined</h3>
+                    <p class="text-secondary small">The simulated payment authorization failed. Reserved stock has been released.</p>
+                </div>
+                <div th:if="${txn == null}">
+                    <h3 class="fw-bold text-dark mb-2">Payment Transaction</h3>
+                    <p class="text-secondary small">Transaction reference submitted to platform gateway.</p>
+                </div>
+
+                <div class="p-3 bg-light border rounded-3 my-4 text-start small">
+                    <div class="d-flex justify-content-between mb-2">
+                        <span class="text-muted">Transaction Reference:</span>
+                        <code class="fw-bold" th:text="${txnRef}">TXN-OK-1234</code>
+                    </div>
+                    <div class="d-flex justify-content-between mb-2" th:if="${txn != null}">
+                        <span class="text-muted">Payment Status:</span>
+                        <span class="badge badge-status" 
+                              th:classappend="${txn.status.name() == 'SUCCESS'} ? 'badge-paid' : 'badge-failed'"
+                              th:text="${txn.status.name()} + ' (SIMULATED)'">
+                            STATUS
+                        </span>
+                    </div>
+                    <div class="d-flex justify-content-between mb-2" th:if="${txn != null && txn.status.name() == 'FAILED'}">
+                        <span class="text-muted">Reason:</span>
+                        <span class="text-danger fw-semibold" th:text="${txn.failureReason != null ? txn.failureReason : 'Declined by simulator'}">Reason</span>
+                    </div>
+                    <div class="d-flex justify-content-between mb-2" th:if="${order != null}">
+                        <span class="text-muted">Order Number:</span>
+                        <strong th:text="${order.orderNo}">ORD-123</strong>
+                    </div>
+                    <div class="d-flex justify-content-between" th:if="${order != null}">
+                        <span class="text-muted">Amount:</span>
+                        <span class="fw-bold price-tabular" th:text="'₹' + ${#numbers.formatDecimal(order.totalAmount, 1, 2)}">₹0.00</span>
+                    </div>
+                </div>
+
+                <div class="d-flex justify-content-center gap-3">
+                    <a th:href="@{/customer/orders}" class="btn btn-primary-modern px-4">
+                        <i class="bi bi-receipt me-1"></i> View My Orders
+                    </a>
+                    <a th:href="@{'/payment/' + ${order.orderNo}}" class="btn btn-warning px-4" 
+                       th:if="${txn != null && txn.status.name() == 'FAILED' && order != null}">
+                        <i class="bi bi-arrow-clockwise me-1"></i> Retry Payment
+                    </a>
+                    <a th:href="@{/catalog}" class="btn btn-outline-secondary px-4">
+                        Continue Shopping
+                    </a>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer th:replace="~{fragments/layout :: footer}"></footer>
+    <div th:replace="~{fragments/layout :: scripts}"></div>
+
+</body>
+</html>

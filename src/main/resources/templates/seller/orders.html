@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: html-head('Orders for Your Products')}"></head>
+<body>
+
+    <header th:replace="~{fragments/layout :: navbar}"></header>
+    <div th:replace="~{fragments/layout :: alerts}"></div>
+
+    <main class="py-4">
+        <div class="container">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <div>
+                    <h3 class="fw-bold mb-1">Customer Orders</h3>
+                    <p class="text-muted small mb-0" th:text="'Orders containing merchandise from ' + ${seller.fullName}">Merchant Store</p>
+                </div>
+                <a th:href="@{/seller/dashboard}" class="btn btn-outline-secondary btn-sm">
+                    <i class="bi bi-arrow-left me-1"></i> Dashboard
+                </a>
+            </div>
+
+            <div th:if="${orders.isEmpty()}" class="card card-modern p-5 text-center">
+                <i class="bi bi-inbox text-muted" style="font-size: 3.5rem;"></i>
+                <h5 class="fw-bold mt-3">No orders received yet</h5>
+                <p class="text-muted small">Orders placed for your active listings will appear here automatically.</p>
+                <div>
+                    <a th:href="@{/seller/products/new}" class="btn btn-primary-modern px-4">Add More Products</a>
+                </div>
+            </div>
+
+            <div class="card card-modern p-0 overflow-hidden" th:if="${!orders.isEmpty()}">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="table-light small text-uppercase text-muted">
+                            <tr>
+                                <th class="ps-4">Order #</th>
+                                <th>Date Placed</th>
+                                <th>Your Items</th>
+                                <th>Status</th>
+                                <th>Payment</th>
+                                <th class="text-end pe-4">Shipping Destination</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="ord : ${orders}">
+                                <td class="ps-4">
+                                    <strong class="text-dark" th:text="${ord.orderNo}">ORD-123456</strong>
+                                </td>
+                                <td class="small text-muted" th:text="${#temporals.format(ord.placedAt, 'dd MMM yyyy, HH:mm')}">Date</td>
+                                <td>
+                                    <div th:each="item : ${ord.items}" th:if="${item.seller.id == seller.id}" class="small mb-1">
+                                        <span class="fw-semibold text-dark" th:text="${item.productNameSnapshot}">Item</span>
+                                        <span class="badge bg-light text-secondary border ms-1" th:text="'x' + ${item.quantity}">x1</span>
+                                        <span class="price-tabular text-muted ms-1" th:text="'(₹' + ${#numbers.formatDecimal(item.lineTotal, 1, 2)} + ')'">(₹0.00)</span>
+                                    </div>
+                                </td>
+                                <td>
+                                    <span class="badge badge-status badge-confirmed" th:if="${ord.orderStatus.name() == 'CONFIRMED'}">CONFIRMED</span>
+                                    <span class="badge badge-status badge-packed" th:if="${ord.orderStatus.name() == 'PACKED'}">PACKED</span>
+                                    <span class="badge badge-status badge-shipped" th:if="${ord.orderStatus.name() == 'SHIPPED'}">SHIPPED</span>
+                                    <span class="badge badge-status badge-in-transit" th:if="${ord.orderStatus.name() == 'OUT_FOR_DELIVERY'}">OUT FOR DELIVERY</span>
+                                    <span class="badge badge-status badge-delivered" th:if="${ord.orderStatus.name() == 'DELIVERED'}">DELIVERED</span>
+                                    <span class="badge badge-status badge-failed" th:if="${ord.orderStatus.name() == 'CANCELLED'}">CANCELLED</span>
+                                </td>
+                                <td>
+                                    <span class="badge badge-status badge-paid" th:if="${ord.paymentStatus.name() == 'PAID'}">PAID</span>
+                                    <span class="badge badge-status badge-pending" th:if="${ord.paymentStatus.name() == 'PENDING'}">PENDING</span>
+                                    <span class="badge badge-status badge-delivered" th:if="${ord.paymentStatus.name() == 'REFUNDED'}">REFUNDED</span>
+                                </td>
+                                <td class="text-end pe-4 small text-muted" th:text="${ord.shippingAddressSnapshot}">
+                                    Shipping Address
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer th:replace="~{fragments/layout :: footer}"></footer>
+    <div th:replace="~{fragments/layout :: scripts}"></div>
+
+</body>
+</html>

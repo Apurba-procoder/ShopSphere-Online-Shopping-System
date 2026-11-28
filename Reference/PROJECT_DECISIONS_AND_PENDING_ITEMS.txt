@@ -1,0 +1,78 @@
+ONLINE SHOPPING SYSTEM - PROJECT DECISIONS AND PENDING ITEMS
+Version: Draft 0.1 | Date: 28 November 2026
+Student: Apurba Kayet | Roll: 13000124068
+
+PURPOSE AND STATUS
+This register accompanies SHOPPING_SYSTEM_MASTER_SPECIFICATION.docx. It records project choices, source conflicts and questions that must be resolved before later SRS/SPMP/report/design baselines are frozen. It does not indicate that application implementation or tests have been completed. No survey, interview, expert consultation, expenses, test outcomes or faculty supervision are asserted without evidence.
+
+CONFIRMED PROJECT DECISIONS (FROM THE PROJECT BRIEF)
+1. Project title: ONLINE SHOPPING SYSTEM.
+2. Individual project; Apurba Kayet (13000124068), CSE, Techno Main Salt Lake.
+3. Java web application using Java 17 or compatible newer, Spring Boot, Spring MVC, Thymeleaf, HTML5, CSS3, Bootstrap, JavaScript, Spring Security, Spring Data JPA/Hibernate, MySQL, Maven and embedded Tomcat. No silent substitution with JSP/Servlet-only, Swing, PHP or Python.
+4. Three roles: Customer, Seller/Vendor and Administrator.
+5. Implement local mock payment supporting success and failure. Do not collect or store real card details.
+6. Implement internal simulated delivery with internal shipment/tracking IDs and simulated tracking updates. Do not claim courier integration.
+7. Apply role-based authorization, server-side validation and secure password hashing.
+8. Preserve Level 1 process hierarchy and IDs: 1 User Management; 2 Product & Inventory Management; 3 Cart & Wishlist Management; 4 Order Management; 5 Payment Management; 6 Delivery & Tracking; 7 Review & Feedback Management; 8 Administration.
+9. Preserve stores: D1 User Database; D2 Product Database; D3 Inventory Database; D4 Cart & Wishlist Database; D5 Order Database; D6 Payment Database; D7 Delivery Database; D8 Review Database.
+10. Level 2 decomposes Order Management; Level 3 decomposes Payment Management. Preserve original DFD terminology and flows unless a reviewed revision is explicitly approved.
+11. Use the V-Model as proposed development methodology.
+12. The student is responsible for requirements analysis, design, coding, testing, documentation and project management. Do not add fictional members.
+
+IMPLEMENTATION BASELINE (PROPOSED, SUBJECT TO REVIEW)
+- Modular monolithic Spring Boot architecture: Thymeleaf/Spring MVC -> Spring Security -> controller -> service -> Spring Data JPA/Hibernate -> MySQL.
+- Local adapter interfaces: MockPaymentGateway and InternalDeliveryService.
+- BCrypt password hashing; deny-by-default role checks; object-ownership checks; CSRF protection; transaction-aware stock/order updates; idempotent payment attempts; safe logging.
+- The local mock gateway should record only payment method label, amount, order, operation, status, internal reference, idempotency key and timestamp. Never persist PAN/CVV, banking passwords or real payment credentials.
+- Internal delivery simulator should generate shipment/tracking references and append event history; label all results as simulated.
+- Prototype essentials: registration/auth/RBAC; catalogue search/detail; seller listing/stock; cart/wishlist; checkout/order; mock payment success/failure; internal shipment/tracking; purchased-item reviews/moderation; basic admin functions/reporting; minimal cancellation/return/refund request handling.
+- Stretch items: real OTP/email/SMS, advanced recommendations, sophisticated tax/shipping calculation, complex multi-seller split fulfilment, advanced analytics, real payment or courier services.
+
+SOURCE DISCREPANCIES (DO NOT SILENTLY REPAIR)
+DIF-01 Project naming. Primary PDF is “Shopping System”; SPMP sample is “Online Purchasing System” for TradeK Cake House; project brief title is “ONLINE SHOPPING SYSTEM”. Use the project brief title and generic platform scope; do not inherit TradeK-specific assumptions.
+DIF-02 Level 2 Process 4.1: diagram “Validate Order”; data dictionary “Validate Order Request”. Retain diagram term as the visible process label; note the dictionary variant.
+DIF-03 Level 2 Process 4.2: diagram “Check Inventory”; data dictionary uses “Verify Cart & Inventory”. Retain both labels as the source variant pending approval.
+DIF-04 Level 3 Process 5.7: diagram “Report Payment Result”; data dictionary mentions “Return Payment Result”. Retain diagram label and record dictionary wording as a naming difference.
+DIF-05 Seller/order flow: Level 0 shows “Order Processing Updates” for Seller/Vendor; Level 1 has no clear Seller/Vendor-to-Process-4 Order Management connection. Do not invent seller order fulfilment access; FR-SELL-03 remains pending.
+DIF-06 Refund boundary: Level 0/data dictionary contain Payment/Refund Request and Result; Level 3 process 5.6 handles failure/refund but does not show a clearly separate outbound refund request to the gateway. Implement simulated refund internally only; do not claim an external refund round-trip.
+DIF-07 SPMP is a historical TradeK multi-member example. Reuse the V-Model and outline only. Exclude historical team names, external contacts, team roles, 2016 dates, 5-person resource calculations, budget and tooling.
+DIF-08 SRS template contains “Version 1.0 approved” and placeholder headings. This master is Draft 0.1, not approved. Do not copy placeholder text.
+DIF-09 SRS outline includes Customer Surveys and Expert Advice. No survey/interview/advice evidence is supplied. Mark not conducted/not supplied unless genuine work is later documented.
+DIF-10 Report template is an LMS example for another student and contains a sample guide name, course references and address. Do not treat these as verified project-specific facts.
+DIF-11 FP workbook has blank user transaction counts and GSC ratings; LF is prefilled as 60. Verify LF before use; do not report FP until counts and 14 ratings are complete.
+DIF-12 COCOMO workbook pre-fills 10,449.48 LOC, derived effort/schedule, staff size 3 and Rs.50,000/month. Treat all values as stale sample data, not this project's estimate or team size.
+
+PENDING ITEMS REQUIRING STUDENT / FACULTY CONFIRMATION
+PI-01 Verify faculty supervisor name, designation and whether they supervised this exact project. Until verified, omit guide-specific certificate/acknowledgement assertions.
+PI-02 Verify exact course code. Templates show ESC591 and ESC501/591 in different places. Verify academic year and report cover details.
+PI-03 Confirm submission deadline, project start date, academic milestones and student availability. The proposed eight-week schedule is relative only.
+PI-04 Decide seller onboarding: public seller registration or administrator-created seller accounts.
+PI-05 Decide whether sellers view/fulfil own order items. Reconcile Level 0 Order Processing Updates with Level 1 missing edge before implementing that functionality or altering DFDs.
+PI-06 Decide whether a cart/order may contain multiple sellers or whether one seller per order is the prototype constraint.
+PI-07 Decide product variants (size/colour/etc.), image storage approach and SKU uniqueness (global or seller-scoped).
+PI-08 Confirm currency, tax, shipping fees, discounts, rounding and price format.
+PI-09 Confirm cancellation eligibility states/window, return window/reasons, refund rules and whether partial item returns are supported.
+PI-10 Confirm the supported mock payment method labels and exact success/failure controls for reproducible testing.
+PI-11 Confirm internal delivery status sequence, indicative ETA rule and whether a shipment is one-per-order or per-seller.
+PI-12 Confirm notification channel. Baseline assumes local/in-app status only; no email/SMS is implied.
+PI-13 Define basic administrator report metrics and filters.
+PI-14 Pin Java, Spring Boot, MySQL and dependency patch versions; confirm OS/IDE and local runtime configuration.
+PI-15 Confirm performance test machine, dataset size and expected demonstration concurrency before accepting the proposed <=3 second page-response target.
+PI-16 Complete Function Point EI/EO/EQ count and complexity classification; validate D1-D8 ILF grouping and EIFs; rate all 14 GSC questions with rationale; confirm LF=60 or replace it with an approved conversion factor.
+PI-17 Establish COCOMO source LOC/KLOC basis, justify Organic mode, and supply an appropriate monthly cost rate only if a cost estimate is genuinely required. Do not reuse sample values.
+PI-18 Add evidence for completed code, actual tests, surveys, interviews, expenses, faculty guidance or approvals only if those activities really occur and records exist.
+PI-19 Approve data-retention rules, user deletion/deactivation handling, image upload limits and audit-log scope.
+PI-20 Agree which order and payment states constitute acceptance for cancellation/return/refund and delivery progression.
+
+ESTIMATION STATUS
+Function Point: not calculated. Source template weights are EI 3/4/6, EO 4/5/7, EQ 3/4/6, ILF 7/10/15, EIF 5/7/10; PC = 0.65 + 0.01 x CAV; Adjusted FP = UFP x PC; SLOC = Adjusted FP x LF (template LF 60, unverified).
+COCOMO: not calculated. The supplied sheet uses Basic COCOMO Organic structure: Effort = 2.4 x KLOC^1.05; development time = 2.5 x Effort^0.38; staffing = effort/time; cost layout uses duration x monthly rate. Inputs must be revalidated; a derived staffing indicator is not project team size.
+
+TEST STATUS
+No application tests were executed during specification preparation. All planned traceability test cases must remain “Not Run” until executed. Do not fabricate results, screenshots or performance metrics.
+
+REVIEW GATE BEFORE NEXT DELIVERABLES
+1. Review and approve the master specification and requirement IDs.
+2. Resolve pending items that affect DFD, schema, checkout price, seller responsibilities, payment/refund, shipment and test acceptance.
+3. Record changes in a revision log and update both traceability matrices.
+4. Only then draft the SRS/SPMP/final report/design artifacts and later application implementation.
