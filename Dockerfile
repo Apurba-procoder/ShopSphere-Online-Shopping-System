@@ -27,7 +27,7 @@ RUN addgroup -S shopsphere && adduser -S shopsphere -G shopsphere
 # Copy the built JAR from builder stage
 COPY --from=builder /build/target/shopsphere-0.0.1-SNAPSHOT.jar app.jar
 
-RUN chown shopsphere:shopsphere app.jar
+RUN mkdir -p /app/uploads && chown -R shopsphere:shopsphere /app
 USER shopsphere
 
 # Render assigns port via PORT env variable
