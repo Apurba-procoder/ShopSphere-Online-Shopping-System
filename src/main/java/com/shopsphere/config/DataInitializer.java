@@ -82,9 +82,9 @@ public class DataInitializer implements CommandLineRunner {
         sellerProfile.setGstinOrId("19AAAAA0000A1Z5");
         sellerProfileRepository.save(sellerProfile);
 
-        // 3. Seed Verified Customer (customer.john@gmail.com / Customer@123)
+        // 3. Seed Verified Customer (customer.apurba@gmail.com / Customer@123)
         User customer = new User(
-                "customer.john@gmail.com",
+                "customer.apurba@gmail.com",
                 "9876543210",
                 passwordEncoder.encode("Customer@123"),
                 "Apurba Kayet",

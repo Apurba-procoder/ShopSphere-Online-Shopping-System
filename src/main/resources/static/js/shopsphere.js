@@ -52,7 +52,7 @@ function fillCredentials(role) {
     if (!emailInput || !passwordInput) return;
 
     const personas = {
-        customer: { email: 'customer.john@gmail.com',               password: 'Customer@123' },
+        customer: { email: 'customer.apurba@gmail.com',             password: 'Customer@123' },
         seller:   { email: 'seller.electronics@shopsphere.local',   password: 'Seller@123'   },
         admin:    { email: 'admin@shopsphere.local',                password: 'Admin@123'    }
     };
