@@ -87,7 +87,7 @@ public class DataInitializer implements CommandLineRunner {
                 "customer.john@gmail.com",
                 "9876543210",
                 passwordEncoder.encode("Customer@123"),
-                "John Doe",
+                "Apurba Kayet",
                 User.Role.ROLE_CUSTOMER,
                 User.AccountStatus.ACTIVE
         );
@@ -95,7 +95,7 @@ public class DataInitializer implements CommandLineRunner {
 
         UserAddress address = new UserAddress();
         address.setUser(customer);
-        address.setRecipientName("John Doe");
+        address.setRecipientName("Apurba Kayet");
         address.setPhone("9876543210");
         address.setAddressLine1("Sector V, Salt Lake");
         address.setAddressLine2("Near Techno Main Salt Lake Campus");

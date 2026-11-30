@@ -29,7 +29,7 @@
                             <div class="mb-3">
                                 <label for="fullName" class="form-label fw-semibold">Full Name</label>
                                 <input type="text" class="form-control" th:field="*{fullName}" 
-                                       th:classappend="${#fields.hasErrors('fullName')} ? 'is-invalid' : ''" placeholder="John Doe">
+                                       th:classappend="${#fields.hasErrors('fullName')} ? 'is-invalid' : ''" placeholder="Apurba Kayet">
                                 <div class="invalid-feedback" th:if="${#fields.hasErrors('fullName')}" th:errors="*{fullName}">Name error</div>
                             </div>
 
