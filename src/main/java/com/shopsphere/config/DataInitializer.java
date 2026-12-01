@@ -199,7 +199,7 @@ public class DataInitializer implements CommandLineRunner {
                 existing -> {
                     existing.setFullName("Apurba Kayet");
                     existing.setPasswordHash(passwordEncoder.encode("Customer@123"));
-                    existing.setStatus(User.AccountStatus.ACTIVE);
+                    existing.setAccountStatus(User.AccountStatus.ACTIVE);
                     existing.setRole(User.Role.ROLE_CUSTOMER);
                     userRepository.save(existing);
                 },
@@ -208,7 +208,7 @@ public class DataInitializer implements CommandLineRunner {
                     legacy.setEmail("customer.apurba@gmail.com");
                     legacy.setFullName("Apurba Kayet");
                     legacy.setPasswordHash(passwordEncoder.encode("Customer@123"));
-                    legacy.setStatus(User.AccountStatus.ACTIVE);
+                    legacy.setAccountStatus(User.AccountStatus.ACTIVE);
                     userRepository.save(legacy);
                 },
                 () -> {
