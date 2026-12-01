@@ -50,6 +50,7 @@ public class DataInitializer implements CommandLineRunner {
     @Transactional
     public void run(String... args) throws Exception {
         if (userRepository.count() > 0) {
+            ensureDemoCustomer();
             return; // Already initialized
         }
 
@@ -191,5 +192,44 @@ public class DataInitializer implements CommandLineRunner {
 
         product.setInventory(inventory);
         productRepository.save(product);
+    }
+
+    private void ensureDemoCustomer() {
+        if (userRepository.existsByEmail("customer.apurba@gmail.com")) {
+            return;
+        }
+        userRepository.findByEmail("customer.john@gmail.com").ifPresentOrElse(
+                legacy -> {
+                    legacy.setEmail("customer.apurba@gmail.com");
+                    legacy.setFullName("Apurba Kayet");
+                    legacy.setPasswordHash(passwordEncoder.encode("Customer@123"));
+                    legacy.setStatus(User.AccountStatus.ACTIVE);
+                    userRepository.save(legacy);
+                },
+                () -> {
+                    User customer = new User(
+                            "customer.apurba@gmail.com",
+                            "9876543210",
+                            passwordEncoder.encode("Customer@123"),
+                            "Apurba Kayet",
+                            User.Role.ROLE_CUSTOMER,
+                            User.AccountStatus.ACTIVE
+                    );
+                    customer = userRepository.save(customer);
+
+                    UserAddress address = new UserAddress();
+                    address.setUser(customer);
+                    address.setRecipientName("Apurba Kayet");
+                    address.setPhone("9876543210");
+                    address.setAddressLine1("Sector V, Salt Lake");
+                    address.setAddressLine2("Near Techno Main Salt Lake Campus");
+                    address.setCity("Kolkata");
+                    address.setState("West Bengal");
+                    address.setPostalCode("700091");
+                    address.setCountry("India");
+                    address.setIsDefault(true);
+                    addressRepository.save(address);
+                }
+        );
     }
 }
