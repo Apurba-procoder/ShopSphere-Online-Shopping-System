@@ -201,7 +201,8 @@ public class DataInitializer implements CommandLineRunner {
                     existing.setPasswordHash(passwordEncoder.encode("Customer@123"));
                     existing.setAccountStatus(User.AccountStatus.ACTIVE);
                     existing.setRole(User.Role.ROLE_CUSTOMER);
-                    userRepository.save(existing);
+                    User saved = userRepository.save(existing);
+                    syncDemoCustomerAddress(saved);
                 },
                 () -> userRepository.findByEmail("customer.john@gmail.com").ifPresentOrElse(
                 legacy -> {
@@ -209,7 +210,8 @@ public class DataInitializer implements CommandLineRunner {
                     legacy.setFullName("Apurba Kayet");
                     legacy.setPasswordHash(passwordEncoder.encode("Customer@123"));
                     legacy.setAccountStatus(User.AccountStatus.ACTIVE);
-                    userRepository.save(legacy);
+                    User saved = userRepository.save(legacy);
+                    syncDemoCustomerAddress(saved);
                 },
                 () -> {
                     User customer = new User(
@@ -236,5 +238,14 @@ public class DataInitializer implements CommandLineRunner {
                     addressRepository.save(address);
                 }
         ));
+    }
+
+    private void syncDemoCustomerAddress(User customer) {
+        addressRepository.findByUserIdOrderByCreatedAtDesc(customer.getId()).stream()
+                .filter(addr -> "John Doe".equalsIgnoreCase(addr.getRecipientName()))
+                .forEach(addr -> {
+                    addr.setRecipientName("Apurba Kayet");
+                    addressRepository.save(addr);
+                });
     }
 }
