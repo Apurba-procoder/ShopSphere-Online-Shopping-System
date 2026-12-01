@@ -195,10 +195,15 @@ public class DataInitializer implements CommandLineRunner {
     }
 
     private void ensureDemoCustomer() {
-        if (userRepository.existsByEmail("customer.apurba@gmail.com")) {
-            return;
-        }
-        userRepository.findByEmail("customer.john@gmail.com").ifPresentOrElse(
+        userRepository.findByEmail("customer.apurba@gmail.com").ifPresentOrElse(
+                existing -> {
+                    existing.setFullName("Apurba Kayet");
+                    existing.setPasswordHash(passwordEncoder.encode("Customer@123"));
+                    existing.setStatus(User.AccountStatus.ACTIVE);
+                    existing.setRole(User.Role.ROLE_CUSTOMER);
+                    userRepository.save(existing);
+                },
+                () -> userRepository.findByEmail("customer.john@gmail.com").ifPresentOrElse(
                 legacy -> {
                     legacy.setEmail("customer.apurba@gmail.com");
                     legacy.setFullName("Apurba Kayet");
@@ -230,6 +235,6 @@ public class DataInitializer implements CommandLineRunner {
                     address.setIsDefault(true);
                     addressRepository.save(address);
                 }
-        );
+        ));
     }
 }
